@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyUp — Become Your Best Self</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #090909;
+  color: #f7f5f0;
+  font-family: Arial, sans-serif;
+  padding: 22px;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+.logo {
+  color: #d3b477;
+  font-size: 32px;
+  font-weight: bold;
+  letter-spacing: -1.5px;
+}
+
+.tagline {
+  color: #777;
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-top: 5px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 45px;
+}
+
+.date {
+  color: #888;
+  font-size: 12px;
+}
+
+h1 {
+  font-size: 34px;
+  margin-bottom: 10px;
+  letter-spacing: -1px;
+}
+
+.gold {
+  color: #d3b477;
+}
+
+.muted {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.card {
+  background: #151515;
+  border: 1px solid #292929;
+  border-radius: 17px;
+  padding: 21px;
+  margin-top: 17px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.stat {
+  background: #151515;
+  border: 1px solid #292929;
+  border-radius: 15px;
+  padding: 19px;
+}
+
+.stat-label {
+  color: #888;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.stat-number {
+  color: #d3b477;
+  font-size: 29px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.section-title {
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+
+.progress {
+  background: #303030;
+  height: 9px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 16px 0;
+}
+
+.bar {
+  background: #d3b477;
+  height: 100%;
+  width: 0%;
+  transition: width .4s;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #292929;
+}
+
+.task:last-child {
+  border-bottom: none;
+}
+
+.task-name {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.task.done .task-name {
+  color: #777;
+  text-decoration: line-through;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-weight: bold;
+  transition: .2s;
+}
+
+button:hover {
+  opacity: .85;
+  transform: translateY(-1px);
+}
+
+.complete-btn {
+  background: #d3b477;
+  color: #111;
+  white-space: nowrap;
+}
+
+.complete-btn:disabled {
+  background: #333;
+  color: #999;
+  cursor: default;
+}
+
+.delete-btn {
+  background: #292929;
+  color: #aaa;
+  padding: 9px;
+}
+
+.add-row {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  background: #090909;
+  border: 1px solid #383838;
+  border-radius: 9px;
+  color: white;
+  padding: 13px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #d3b477;
+}
+
+.add-btn {
+  background: #d3b477;
+  color: #111;
+}
+
+.achievement {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid #292929;
+  gap: 10px;
+}
+
+.achievement:last-child {
+  border: none;
+}
+
+.achievement-icon {
+  font-size: 24px;
+  margin-right: 10px;
+}
+
+.locked {
+  opacity: .35;
+}
+
+.badge-status {
+  color: #d3b477;
+  font-size: 11px;
+}
+
+.level-progress {
+  color: #d3b477;
+  font-size: 12px;
+}
+
+footer {
+  text-align: center;
+  margin: 40px 0 15px;
+  color: #666;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+#toast {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #d3b477;
+  color: #111;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: bold;
+  display: none;
+  z-index: 10;
+  text-align: center;
+  max-width: 90%;
+}
+
+@media (max-width: 480px) {
+  body { padding: 15px; }
+  h1 { font-size: 28px; }
+  .stat-number { font-size: 25px; }
+  .card { padding: 17px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div>
+    <div class="logo">DailyUp.</div>
+    <div class="tagline">BECOME YOUR BEST SELF.</div>
+  </div>
+  <div class="date" id="date"></div>
+</header>
+
+<h1>Welcome back.<br>
+<span class="gold">Let's grow.</span></h1>
+
+<p class="muted">
+Today is another opportunity to become a better version of yourself.
+</p>
+
+<div class="stats">
+
+  <div class="stat">
+    <div class="stat-label">YOUR LEVEL</div>
+    <div class="stat-number" id="level">01</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">TOTAL XP</div>
+    <div class="stat-number" id="xp">0</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">CURRENT STREAK</div>
+    <div class="stat-number" id="streak">🔥 0</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">DAILY PROGRESS</div>
+    <div class="stat-number" id="percent">0%</div>
+  </div>
+
+</div>
+
+<div class="card">
+  <h3 class="section-title">Your level progression</h3>
+  <div class="level-progress" id="levelText">
+    0 / 100 XP to next level
+  </div>
+  <div class="progress">
+    <div class="bar" id="levelBar"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="section-title">Today's journey</h3>
+  <p class="muted" id="taskCount">0 tasks completed</p>
+  <div class="progress">
+    <div class="bar" id="dailyBar"></div>
+  </div>
+  <p class="muted" id="dailyMessage">Your journey starts here.</p>
+</div>
+
+<div class="card">
+  <h3 class="section-title">Your daily goals</h3>
+
+  <div id="tasks"></div>
+
+  <div class="add-row">
+    <input id="newTask" placeholder="Create a new task...">
+    <button class="add-btn" onclick="addTask()">+ Add</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="section-title">Your achievements</h3>
+  <p class="muted" style="margin-bottom:15px" id="achievementCount">
+    0 / 20 unlocked
+  </p>
+  <div id="achievements"></div>
+</div>
+
+<div class="card">
+  <h3 class="section-title">Your DailyUp journey</h3>
+  <p class="muted">
+    Every small action counts. Focus on consistency,
+    celebrate your progress and keep moving forward.
+  </p>
+</div>
+
+<footer>
+DAILYUP. YOUR LIFE. YOUR PROGRESS.
+</footer>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+// DAILYUP DATA
+
+const defaultTasks = [
+  {name:"📚 Read for 20 minutes",done:false},
+  {name:"💪 Complete a workout",done:false},
+  {name:"✨ Plan your day",done:false}
+];
+
+const achievementList = [
+  {name:"First Steps",desc:"Complete your first task",icon:"🌱",test:s=>s.totalCompleted>=1},
+  {name:"Getting Started",desc:"Complete 5 tasks",icon:"⭐",test:s=>s.totalCompleted>=5},
+  {name:"Dedicated",desc:"Complete 10 tasks",icon:"🏅",test:s=>s.totalCompleted>=10},
+  {name:"Century",desc:"Complete 100 tasks",icon:"💎",test:s=>s.totalCompleted>=100},
+  {name:"Level 2",desc:"Reach level 2",icon:"🚀",test:s=>s.xp>=100},
+  {name:"Level 5",desc:"Reach level 5",icon:"👑",test:s=>s.xp>=400},
+  {name:"Level 10",desc:"Reach level 10",icon:"🏆",test:s=>s.xp>=900},
+  {name:"XP Collector",desc:"Earn 500 XP",icon:"✨",test:s=>s.xp>=500},
+  {name:"XP Master",desc:"Earn 1000 XP",icon:"💫",test:s=>s.xp>=1000},
+  {name:"First Streak",desc:"Build a 2-day streak",icon:"🔥",test:s=>s.streak>=2},
+  {name:"Consistency",desc:"Build a 7-day streak",icon:"🌟",test:s=>s.streak>=7},
+  {name:"Unstoppable",desc:"Build a 30-day streak",icon:"⚡",test:s=>s.streak>=30},
+  {name:"Task Creator",desc:"Create your first custom task",icon:"📝",test:s=>s.createdTask},
+  {name:"Goal Getter",desc:"Complete 20 tasks",icon:"🎯",test:s=>s.totalCompleted>=20},
+  {name:"Rising Star",desc:"Earn 200 XP",icon:"🌠",test:s=>s.xp>=200},
+  {name:"Halfway There",desc:"Earn 2500 XP",icon:"💠",test:s=>s.xp>=2500},
+  {name:"Elite",desc:"Reach level 20",icon:"👑",test:s=>s.xp>=1900},
+  {name:"Legend",desc:"Complete 250 tasks",icon:"🏆",test:s=>s.totalCompleted>=250},
+  {name:"DailyUp Pro",desc:"Earn 5000 XP",icon:"💎",test:s=>s.xp>=5000},
+  {name:"The Journey",desc:"Complete 500 tasks",icon:"🌍",test:s=>s.totalCompleted>=500}
+];
+
+function freshData() {
+  return {
+    xp:0,
+    tasks:defaultTasks.map(t=>({...t})),
+    totalCompleted:0,
+    streak:0,
+    bestStreak:0,
+    lastActive:"",
+    lastDay:"",
+    createdTask:false,
+    unlocked:[],
+    history:{}
+  };
+}
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem("dailyup_v2");
+    if (!saved) return freshData();
+
+    const parsed = JSON.parse(saved);
+    const fresh = freshData();
+
+    return {...fresh,...parsed,
+      tasks:Array.isArray(parsed.tasks)?parsed.tasks:fresh.tasks,
+      unlocked:Array.isArray(parsed.unlocked)?parsed.unlocked:[],
+      history:parsed.history || {}
+    };
+  } catch(error) {
+    return freshData();
+  }
+}
+
+let data = loadData();
+
+function save() {
+  try {
+    localStorage.setItem("dailyup_v2",JSON.stringify(data));
+  } catch(error) {
+    showToast("Could not save. Browser storage may be full.");
+  }
+}
+
+function today() {
+  const d = new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function yesterday() {
+  const d = new Date();
+  d.setDate(d.getDate()-1);
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function updateStreak() {
+  const now = today();
+
+  if (data.lastActive === now) return;
+
+  const hasActivity = data.tasks.some(t=>t.done);
+
+  if (!hasActivity) return;
+
+  if (data.lastActive === yesterday()) {
+    data.streak++;
+  } else {
+    data.streak = 1;
+  }
+
+  data.bestStreak = Math.max(data.bestStreak,data.streak);
+  data.lastActive = now;
+}
+
+function completeTask(index) {
+  const task = data.tasks[index];
+
+  if (!task || task.done) return;
+
+  task.done = true;
+  data.xp += 15;
+  data.totalCompleted++;
+
+  updateStreak();
+  checkAchievements();
+  save();
+  render();
+
+  showToast("+15 XP — Great work!");
+}
+
+function addTask() {
+  const input = document.getElementById("newTask");
+  const name = input.value.trim();
+
+  if (!name) {
+    showToast("Please enter a task first.");
+    return;
+  }
+
+  if (name.length > 80) {
+    showToast("Keep your task under 80 characters.");
+    return;
+  }
+
+  data.tasks.push({name:name,done:false});
+  data.createdTask = true;
+
+  input.value = "";
+
+  checkAchievements();
+  save();
+  render();
+
+  showToast("New task added!");
+}
+
+function deleteTask(index) {
+  data.tasks.splice(index,1);
+  save();
+  render();
+}
+
+function checkAchievements() {
+  achievementList.forEach((a,index)=>{
+    if (!data.unlocked.includes(index) && a.test(data)) {
+      data.unlocked.push(index);
+      showToast("🏆 Achievement unlocked: "+a.name);
+    }
+  });
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(()=>{
+    toast.style.display = "none";
+  },2500);
+}
+
+function render() {
+
+  const level = Math.floor(data.xp/100)+1;
+  const levelXP = data.xp%100;
+
+  const completed = data.tasks.filter(t=>t.done).length;
+  const total = data.tasks.length;
+  const percent = total ? Math.round(completed/total*100):0;
+
+  document.getElementById("level").textContent =
+    String(level).padStart(2,"0");
+
+  document.getElementById("xp").textContent = data.xp;
+  document.getElementById("streak").textContent =
+    "🔥 "+data.streak;
+
+  document.getElementById("percent").textContent =
+    percent+"%";
+
+  document.getElementById("levelText").textContent =
+    levelXP+" / 100 XP to next level";
+
+  document.getElementById("levelBar").style.width =
+    levelXP+"%";
+
+  document.getElementById("dailyBar").style.width =
+    percent+"%";
+
+  document.getElementById("taskCount").textContent =
+    completed+" of "+total+" tasks completed";
+
+  document.getElementById("dailyMessage").textContent =
+    percent===100 && total>0 ? "Amazing! You completed everything today.":
+    percent>=50 ? "You're making excellent progress.":
+    percent>0 ? "Keep going. Every step counts.":
+    "Your journey starts here.";
+
+  const taskArea = document.getElementById("tasks");
+  taskArea.innerHTML = "";
+
+  data.tasks.forEach((task,index)=>{
+    const row = document.createElement("div");
+    row.className = "task"+(task.done?" done":"");
+
+    const name = document.createElement("span");
+    name.className = "task-name";
+    name.textContent = task.name;
+
+    const controls = document.createElement("div");
+    controls.style.display = "flex";
+    controls.style.gap = "7px";
+
+    const complete = document.createElement("button");
+    complete.className = "complete-btn";
+    complete.textContent = task.done?"Completed ✓":"Complete";
+    complete.disabled = task.done;
+    complete.onclick = ()=>completeTask(index);
+
+    const remove = document.createElement("button");
+    remove.className = "delete-btn";
+    remove.textContent = "✕";
+    remove.setAttribute("aria-label","Delete task");
+    remove.onclick = ()=>deleteTask(index);
+
+    controls.append(complete,remove);
+    row.append(name,controls);
+    taskArea.append(row);
+  });
+
+  const achievementArea = document.getElementById("achievements");
+  achievementArea.innerHTML = "";
+
+  document.getElementById("achievementCount").textContent =
+    data.unlocked.length+" / "+achievementList.length+" unlocked";
+
+  achievementList.forEach((a,index)=>{
+    const unlocked = data.unlocked.includes(index);
+
+    const row = document.createElement("div");
+    row.className = "achievement"+(unlocked?"":" locked");
+
+    const info = document.createElement("div");
+    info.style.display = "flex";
+    info.style.alignItems = "center";
+
+    const icon = document.createElement("span");
+    icon.className = "achievement-icon";
+    icon.textContent = a.icon;
+
+    const description = document.createElement("div");
+
+    const title = document.createElement("strong");
+    title.style.fontSize = "13px";
+    title.textContent = a.name;
+
+    const detail = document.createElement("p");
+    detail.className = "muted";
+    detail.style.fontSize = "11px";
+    detail.textContent = a.desc;
+
+    description.append(title,detail);
+    info.append(icon,description);
+
+    const status = document.createElement("span");
+    status.className = "badge-status";
+    status.textContent = unlocked?"UNLOCKED":"LOCKED";
+
+    row.append(info,status);
+    achievementArea.append(row);
+  });
+
+  document.getElementById("date").textContent =
+    new Date().toLocaleDateString("en-GB",{
+      weekday:"short",
+      day:"numeric",
+      month:"short"
+    });
+}
+
+// RESET DAILY TASKS WHEN THE DATE CHANGES
+
+function checkNewDay() {
+  const now = today();
+
+  if (data.lastDay !== now) {
+    data.tasks.forEach(task=>task.done=false);
+    data.lastDay = now;
+    save();
+  }
+}
+
+checkNewDay();
+checkAchievements();
+render();
+save();
+
+// ENTER KEY ADDS TASKS
+
+document.getElementById("newTask").addEventListener("keydown",function(event){
+  if (event.key==="Enter") addTask();
+});
+
+</script>
+</body>
+</html>
